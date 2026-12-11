@@ -197,7 +197,7 @@ impl KeyInfo for Okp {
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
         match algo {
-            Signing(EdDsa) => true,
+            Signing(EdDsa) => matches!(self.crv, OkpCurves::Ed25519 | OkpCurves::Ed448),
             KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw) => {
                 matches!(self.crv, OkpCurves::X25519 | OkpCurves::X448)
             }

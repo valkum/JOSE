@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   output
 - `KeyInfo::strength` ignores the leading zero bytes of an RSA modulus, so
   `KeyInfo::is_supported` rejects a short modulus with leading zeros
+- `KeyInfo::is_supported` rejects `EdDSA` for X25519 and X448 keys
 
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 [Project Wycheproof]: https://github.com/C2SP/wycheproof

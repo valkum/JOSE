@@ -430,7 +430,7 @@ mod rfc7517 {
 
 #[cfg(test)]
 mod rfc8037 {
-    use jose_jwa::KeyManagement;
+    use jose_jwa::{KeyManagement, Signing};
     use jose_jwk::crypto::KeyInfo;
     use jose_jwk::*;
 
@@ -464,6 +464,7 @@ mod rfc8037 {
         };
 
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
+        assert!(jwk.key.is_supported(&Signing::EdDsa.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 
@@ -490,6 +491,7 @@ mod rfc8037 {
         };
 
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
+        assert!(jwk.key.is_supported(&Signing::EdDsa.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 
@@ -521,6 +523,7 @@ mod rfc8037 {
 
         assert!(jwk.key.is_supported(&KeyManagement::EcdhEsA128Kw.into()));
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
+        assert!(!jwk.key.is_supported(&Signing::EdDsa.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 
@@ -554,6 +557,7 @@ mod rfc8037 {
 
         assert!(jwk.key.is_supported(&KeyManagement::EcdhEsA256Kw.into()));
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
+        assert!(!jwk.key.is_supported(&Signing::EdDsa.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 }
