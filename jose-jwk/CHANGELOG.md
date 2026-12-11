@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Tests with the JWK and ECDH WebCrypto vectors of [Project Wycheproof]
+- Tests with the keys of RFC 7520 Section 3 and RFC 7517 Appendix A.3
 
 ### Changed
 - Bump MSRV to 1.87 ([#98])
