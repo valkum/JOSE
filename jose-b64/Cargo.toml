@@ -27,6 +27,9 @@ serde = { version = "1.0.185", default-features = false, optional = true, featur
 serde_json = { version = "1.0.96", default-features = false, optional = true, features = ["alloc"] }
 subtle = { version = "2.5.0", default-features = false, optional = true }
 
+[dev-dependencies]
+serde_json = "1.0.96"
+
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
