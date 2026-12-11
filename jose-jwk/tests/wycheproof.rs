@@ -12,6 +12,9 @@
 //! - `testvectors_v1/ecdh_secp521r1_webcrypto_test.json`
 //! - `testvectors_v1/ecdh_secp256k1_webcrypto_test.json`
 //! - `testvectors_v1/json_web_key_test.json`
+//! - `testvectors_v1/json_web_signature_test.json` (only its RSA keys)
+//! - `testvectors_v1/x25519_jwk_test.json`
+//! - `testvectors_v1/x448_jwk_test.json`
 //!
 //! Some files also supply shared secrets. This crate has no key agreement, so
 //! the tests check only the keys.
@@ -20,6 +23,10 @@
 //! has no API for what they test: tcId 1 to 4 (keyset policy, signature
 //! verification), tcId 7 (the ROCA vulnerability) and tcId 21 (the `use` of a
 //! key at verification time).
+//!
+//! The "public key too large" cases of `x448_jwk_test.json` (tcId 76 to 87)
+//! are not used. A conversion to an X448 key must reject them, and this crate
+//! has no such conversion.
 
 // The helpers serve tests that need a curve or RSA feature. The `crypto`
 // feature enables all of them.
@@ -28,7 +35,7 @@
 use std::{fs, path::PathBuf};
 
 use jose_b64::serde::{Bytes, Secret};
-use jose_jwk::{Ec, EcCurves};
+use jose_jwk::{Ec, EcCurves, Jwk, Key, OkpCurves};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -344,6 +351,35 @@ fn rsa_public_key_accepted(tc_id: u64) -> bool {
     rsa::PublicKey::try_from(&public).is_ok()
 }
 
+/// The RSA keys of all test groups. Each key pair is valid.
+#[cfg(feature = "rsa")]
+#[test]
+fn json_web_signature_rsa_keys() {
+    use jose_jwk::Rsa;
+
+    let file = load("json_web_signature_test.json");
+    let mut checked = 0;
+    for group in file["testGroups"].as_array().unwrap() {
+        for set in ["public", "private"] {
+            let key = &group[set];
+            if key["kty"] != "RSA" {
+                continue;
+            }
+            let ctx = format!("{} {set} {}", group["comment"], key["kid"]);
+            let rsa: Rsa = serde_json::from_value(key.clone()).expect(&ctx);
+            if rsa.prv.is_some() {
+                let sk = rsa::PrivateKey::try_from(&rsa).expect(&ctx);
+                assert_eq!(Rsa::from(&sk), rsa, "{ctx}");
+            } else {
+                let pk = rsa::PublicKey::try_from(&rsa).expect(&ctx);
+                assert_eq!(Rsa::from(&pk), rsa, "{ctx}");
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+}
+
 /// tcId 8: a 1024-bit RSA key.
 ///
 /// RFC 7518 Sections 3.3 and 3.5 require 2048 bits or more for the signature
@@ -375,4 +411,58 @@ fn json_web_key_rsa_1024_bit() {
 #[test]
 fn json_web_key_rsa_exponent_one() {
     assert!(!rsa_public_key_accepted(9));
+}
+
+/// Runs an `x*_jwk_test.json` file.
+fn okp_jwk_test(file_name: &str, crv: OkpCurves) {
+    let is_okp_key = |jwk: &Value| {
+        matches!(
+            serde_json::from_value::<Jwk>(jwk.clone()),
+            Ok(Jwk { key: Key::Okp(okp), .. }) if okp.crv == crv
+        )
+    };
+
+    let file = load(file_name);
+    let (mut valid, mut invalid) = (0, 0);
+    for group in file["testGroups"].as_array().unwrap() {
+        for test in group["tests"].as_array().unwrap() {
+            let comment = test["comment"].as_str().unwrap();
+            let ctx = format!("{file_name} tcId {}: {comment}", test["tcId"]);
+            match test["result"].as_str().unwrap() {
+                // An `acceptable` key is well-formed. The flags describe the
+                // point or the shared secret.
+                "valid" | "acceptable" => {
+                    for set in ["public", "private"] {
+                        let jwk = &test[set];
+                        assert!(is_okp_key(jwk), "{ctx} ({set})");
+                        let parsed: Jwk = serde_json::from_value(jwk.clone()).unwrap();
+                        assert_eq!(
+                            &serde_json::to_value(&parsed).unwrap(),
+                            jwk,
+                            "{ctx} ({set})"
+                        );
+                    }
+                    valid += 1;
+                }
+                "invalid" if comment.starts_with("public key too large") => {}
+                // The key is malformed, or it is a key for a different curve.
+                "invalid" => {
+                    assert!(!is_okp_key(&test["public"]), "{ctx}");
+                    invalid += 1;
+                }
+                other => panic!("{ctx}: unexpected result {other}"),
+            }
+        }
+    }
+    assert!(valid > 0 && invalid > 0);
+}
+
+#[test]
+fn x25519_jwk() {
+    okp_jwk_test("x25519_jwk_test.json", OkpCurves::X25519);
+}
+
+#[test]
+fn x448_jwk() {
+    okp_jwk_test("x448_jwk_test.json", OkpCurves::X448);
 }
