@@ -75,6 +75,8 @@ jobs:
     # TODO(tarcieri): switch to cargo-hack
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
