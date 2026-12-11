@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
+### Added
+- Tests with the JWK and ECDH WebCrypto vectors of [Project Wycheproof]
+
 ### Changed
 - Bump MSRV to 1.87 ([#98])
 - Bump `k256`, `p256`, `p384`, `p521` and `elliptic-curve` to v0.14 ([#98])
@@ -13,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump `serdect` to v0.4 ([#98])
 
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
+[Project Wycheproof]: https://github.com/C2SP/wycheproof
 
 ## 0.1.2 (2023-08-21)
 ### Changed
