@@ -69,9 +69,23 @@ impl From<ContentEncryption> for Algorithm {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum Signing {
-    /// EdDSA signature algorithms (Optional)
+    /// EdDSA signature algorithms (Deprecated)
+    ///
+    /// [RFC9864] replaces this identifier with [`Signing::Ed25519`] and
+    /// [`Signing::Ed448`].
+    ///
+    /// [RFC9864]: https://www.rfc-editor.org/rfc/rfc9864
+    #[deprecated(note = "use `Ed25519` or `Ed448` (RFC 9864)")]
     #[serde(rename = "EdDSA")]
     EdDsa,
+
+    /// EdDSA using Ed25519 (Optional)
+    #[serde(rename = "Ed25519")]
+    Ed25519,
+
+    /// EdDSA using Ed448 (Optional)
+    #[serde(rename = "Ed448")]
+    Ed448,
 
     /// ECDSA using P-256 and SHA-256 (Recommended+)
     Es256,
@@ -253,6 +267,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[allow(deprecated)]
     fn simple_roundtrip() {
         use Signing::*;
 
@@ -271,6 +286,24 @@ mod tests {
             serde_json::from_str::<Vec<Signing>>(&ser).expect("deserialization failed"),
             input
         );
+    }
+
+    /// The registrations of https://datatracker.ietf.org/doc/html/rfc9864#section-4.1.1
+    #[test]
+    fn fully_specified_eddsa() {
+        use Signing::*;
+
+        for (name, alg) in [("Ed25519", Ed25519), ("Ed448", Ed448)] {
+            let json = std::format!("\"{name}\"");
+            assert_eq!(
+                serde_json::to_string(&alg).expect("serialization failed"),
+                json
+            );
+            assert_eq!(
+                serde_json::from_str::<Algorithm>(&json).expect("deserialization failed"),
+                alg.into()
+            );
+        }
     }
 
     /// The table of https://datatracker.ietf.org/doc/html/rfc7518#section-4.1

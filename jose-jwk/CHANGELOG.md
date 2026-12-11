@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests with the keys of RFC 7520 Section 3 and RFC 7517 Appendix A.3
 - Tests with the X25519, X448 and RSA keys of [Project Wycheproof]
 - Support for JWKs with a key management or content encryption algorithm
+- Support for the `Ed25519` and `Ed448` algorithms in `KeyInfo::is_supported`
 
 ### Changed
 - Bump MSRV to 1.87 ([#98])

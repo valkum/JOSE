@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - `KeyManagement` and `ContentEncryption` algorithms of RFC 7518
+- `Signing::Ed25519` and `Signing::Ed448` algorithms of RFC 9864
 
 ### Changed
 - Bump MSRV to 1.87 ([#98])
+
+### Deprecated
+- `Signing::EdDsa`, which RFC 9864 replaces with `Signing::Ed25519` and
+  `Signing::Ed448`
 
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 

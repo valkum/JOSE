@@ -117,8 +117,14 @@ impl KeyInfo for Jwk {
 ///
 /// The key itself must also support `algo`. That check selects the curve or the
 /// key size, so this function only compares the algorithm identifiers.
+#[allow(deprecated)]
 fn alg_matches(alg: &Algorithm, algo: &Algorithm) -> bool {
     match (alg, algo) {
+        // RFC 9864 replaces `EdDSA` with `Ed25519` and `Ed448`. Keys from before
+        // RFC 9864 still have `EdDSA`.
+        (Signing(EdDsa), Signing(Ed25519 | Ed448)) | (Signing(Ed25519 | Ed448), Signing(EdDsa)) => {
+            true
+        }
         // With `dir`, the key is the content encryption key. RFC 7520 Section 5.6
         // gives the content encryption algorithm as the `alg` of such a key.
         (ContentEncryption(_), KeyManagement(Dir)) | (KeyManagement(Dir), ContentEncryption(_)) => {
@@ -197,7 +203,11 @@ impl KeyInfo for Okp {
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
         match algo {
+            // RFC 9864 deprecates EdDSA, but keys and tokens still use it.
+            #[allow(deprecated)]
             Signing(EdDsa) => matches!(self.crv, OkpCurves::Ed25519 | OkpCurves::Ed448),
+            Signing(Ed25519) => self.crv == OkpCurves::Ed25519,
+            Signing(Ed448) => self.crv == OkpCurves::Ed448,
             KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw) => {
                 matches!(self.crv, OkpCurves::X25519 | OkpCurves::X448)
             }

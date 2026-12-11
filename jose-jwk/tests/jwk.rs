@@ -428,7 +428,9 @@ mod rfc7517 {
     }
 }
 
+// RFC 9864 deprecates EdDSA, but RFC 8037 uses it.
 #[cfg(test)]
+#[allow(deprecated)]
 mod rfc8037 {
     use jose_jwa::{KeyManagement, Signing};
     use jose_jwk::crypto::KeyInfo;
@@ -465,7 +467,32 @@ mod rfc8037 {
 
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
         assert!(jwk.key.is_supported(&Signing::EdDsa.into()));
+        assert!(jwk.key.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed448.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
+    }
+
+    /// The key of Appendix A.1 with an `alg` parameter, as before and after RFC 9864.
+    #[test]
+    #[allow(deprecated)]
+    fn a1_alg() {
+        let mut jwk: Jwk = serde_json::from_value(serde_json::json!({
+            "kty":"OKP",
+            "crv":"Ed25519",
+            "alg":"EdDSA",
+            "d":"nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+            "x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+        }))
+        .unwrap();
+        assert!(jwk.is_supported(&Signing::EdDsa.into()));
+        assert!(jwk.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.is_supported(&Signing::Ed448.into()));
+        assert!(!jwk.is_supported(&Signing::Es256.into()));
+
+        jwk.prm.alg = Some(Signing::Ed25519.into());
+        assert!(jwk.is_supported(&Signing::EdDsa.into()));
+        assert!(jwk.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.is_supported(&Signing::Ed448.into()));
     }
 
     /// From https://datatracker.ietf.org/doc/html/rfc8037#appendix-A.2
@@ -492,6 +519,8 @@ mod rfc8037 {
 
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
         assert!(jwk.key.is_supported(&Signing::EdDsa.into()));
+        assert!(jwk.key.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed448.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 
@@ -524,6 +553,8 @@ mod rfc8037 {
         assert!(jwk.key.is_supported(&KeyManagement::EcdhEsA128Kw.into()));
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
         assert!(!jwk.key.is_supported(&Signing::EdDsa.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed448.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 
@@ -558,6 +589,8 @@ mod rfc8037 {
         assert!(jwk.key.is_supported(&KeyManagement::EcdhEsA256Kw.into()));
         assert_eq!(jwk, serde_json::from_value(val.clone()).unwrap());
         assert!(!jwk.key.is_supported(&Signing::EdDsa.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed25519.into()));
+        assert!(!jwk.key.is_supported(&Signing::Ed448.into()));
         assert_eq!(val, serde_json::to_value(jwk).unwrap());
     }
 }
