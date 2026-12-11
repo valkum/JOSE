@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Tests with the JWS vectors of [Project Wycheproof]
+- Tests with the JWS examples of RFC 7515 and RFC 7520
 
 ### Changed
 - Bump MSRV to 1.87 ([#98])
