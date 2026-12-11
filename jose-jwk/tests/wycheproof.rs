@@ -319,7 +319,6 @@ fn json_web_key_wrong_curve() {
 /// tcId 23: `crv` is `P-384`, but `d` has the 32 bytes of a P-256 key.
 #[cfg(feature = "p384")]
 #[test]
-#[ignore = "p384::SecretKey::try_from(&Ec) accepts a d that is shorter than 48 bytes"]
 fn json_web_key_wrong_curve_private() {
     let group = jwk_test_group(23);
     let private = ec_jwk(&first_key(&group, "private")).to_ec().unwrap();

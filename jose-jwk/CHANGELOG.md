@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   two primes if one prime is longer than half of the modulus ([#98])
 - Bump `serdect` to v0.4 ([#98])
 
+### Fixed
+- The conversion to an EC `SecretKey` rejects a `d` that is shorter than the
+  curve order
+
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 [Project Wycheproof]: https://github.com/C2SP/wycheproof
 

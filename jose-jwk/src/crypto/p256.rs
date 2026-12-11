@@ -124,6 +124,12 @@ impl TryFrom<&Ec> for SecretKey {
         }
 
         if let Some(d) = value.d.as_ref() {
+            // RFC 7518 Section 6.2.2.1 requires the full length. `from_slice`
+            // also accepts a shorter value.
+            if d.len() != FieldBytes::default().len() {
+                return Err(Error::Invalid);
+            }
+
             return Self::from_slice(d).map_err(|_| Error::Invalid);
         }
 
