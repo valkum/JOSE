@@ -8,7 +8,12 @@ use rsa::{
     traits::{PrivateKeyParts, PublicKeyParts},
 };
 
-use jose_jwa::{Algorithm, Algorithm::Signing, Signing::*};
+use jose_jwa::{
+    Algorithm,
+    Algorithm::{KeyManagement, Signing},
+    KeyManagement::*,
+    Signing::*,
+};
 
 use super::Error;
 use super::KeyInfo;
@@ -37,6 +42,7 @@ impl KeyInfo for PublicKey {
             Signing(Ps256) => true,
             Signing(Ps384) => true,
             Signing(Ps512) => true,
+            KeyManagement(Rsa1_5 | RsaOaep | RsaOaep256) => true,
             _ => false,
         }
     }
@@ -56,6 +62,7 @@ impl KeyInfo for PrivateKey {
             (Signing(Ps256), 16..) => true,
             (Signing(Ps384), 24..) => true,
             (Signing(Ps512), 32..) => true,
+            (KeyManagement(Rsa1_5 | RsaOaep | RsaOaep256), 16..) => true,
             _ => false,
         }
     }

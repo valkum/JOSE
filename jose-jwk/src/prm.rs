@@ -53,6 +53,9 @@ impl<T: Into<Algorithm>> From<T> for Parameters {
 
         let cls = match alg {
             Some(Algorithm::Signing(..)) => Some(Class::Signing),
+            Some(Algorithm::KeyManagement(..) | Algorithm::ContentEncryption(..)) => {
+                Some(Class::Encryption)
+            }
             _ => None,
         };
 

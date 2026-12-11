@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 
 /// Possible types of algorithms that can exist in an "alg" descriptor.
 ///
-/// Currently only signing algorithms are represented.
+/// A JWK can also use a content encryption algorithm as its "alg" value.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[allow(missing_docs)]
 #[serde(untagged)]
@@ -33,12 +33,32 @@ use serde::{Deserialize, Serialize};
 pub enum Algorithm {
     /// Algorithms used for digital signatures and MACs
     Signing(Signing),
+
+    /// Algorithms used to encrypt or agree upon the content encryption key
+    KeyManagement(KeyManagement),
+
+    /// Algorithms used to encrypt content
+    ContentEncryption(ContentEncryption),
 }
 
 impl From<Signing> for Algorithm {
     #[inline(always)]
     fn from(alg: Signing) -> Self {
         Self::Signing(alg)
+    }
+}
+
+impl From<KeyManagement> for Algorithm {
+    #[inline(always)]
+    fn from(alg: KeyManagement) -> Self {
+        Self::KeyManagement(alg)
+    }
+}
+
+impl From<ContentEncryption> for Algorithm {
+    #[inline(always)]
+    fn from(alg: ContentEncryption) -> Self {
+        Self::ContentEncryption(alg)
     }
 }
 
@@ -105,6 +125,124 @@ impl fmt::Display for Signing {
     }
 }
 
+/// Algorithms used for key management, as defined in [RFC7518] section 4.1.
+///
+/// [RFC7518]: https://www.rfc-editor.org/rfc/rfc7518
+#[non_exhaustive]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum KeyManagement {
+    /// RSAES-PKCS1-v1_5 (Recommended-)
+    #[serde(rename = "RSA1_5")]
+    Rsa1_5,
+
+    /// RSAES OAEP using default parameters (Recommended+)
+    #[serde(rename = "RSA-OAEP")]
+    RsaOaep,
+
+    /// RSAES OAEP using SHA-256 and MGF1 with SHA-256 (Optional)
+    #[serde(rename = "RSA-OAEP-256")]
+    RsaOaep256,
+
+    /// AES Key Wrap using 128-bit key (Recommended)
+    #[serde(rename = "A128KW")]
+    A128Kw,
+
+    /// AES Key Wrap using 192-bit key (Optional)
+    #[serde(rename = "A192KW")]
+    A192Kw,
+
+    /// AES Key Wrap using 256-bit key (Recommended)
+    #[serde(rename = "A256KW")]
+    A256Kw,
+
+    /// Direct use of a shared symmetric key (Recommended)
+    #[serde(rename = "dir")]
+    Dir,
+
+    /// ECDH-ES using Concat KDF (Recommended+)
+    #[serde(rename = "ECDH-ES")]
+    EcdhEs,
+
+    /// ECDH-ES using Concat KDF and `A128KW` wrapping (Recommended)
+    #[serde(rename = "ECDH-ES+A128KW")]
+    EcdhEsA128Kw,
+
+    /// ECDH-ES using Concat KDF and `A192KW` wrapping (Optional)
+    #[serde(rename = "ECDH-ES+A192KW")]
+    EcdhEsA192Kw,
+
+    /// ECDH-ES using Concat KDF and `A256KW` wrapping (Recommended)
+    #[serde(rename = "ECDH-ES+A256KW")]
+    EcdhEsA256Kw,
+
+    /// Key wrapping with AES GCM using 128-bit key (Optional)
+    #[serde(rename = "A128GCMKW")]
+    A128GcmKw,
+
+    /// Key wrapping with AES GCM using 192-bit key (Optional)
+    #[serde(rename = "A192GCMKW")]
+    A192GcmKw,
+
+    /// Key wrapping with AES GCM using 256-bit key (Optional)
+    #[serde(rename = "A256GCMKW")]
+    A256GcmKw,
+
+    /// PBES2 with HMAC SHA-256 and `A128KW` wrapping (Optional)
+    #[serde(rename = "PBES2-HS256+A128KW")]
+    Pbes2Hs256A128Kw,
+
+    /// PBES2 with HMAC SHA-384 and `A192KW` wrapping (Optional)
+    #[serde(rename = "PBES2-HS384+A192KW")]
+    Pbes2Hs384A192Kw,
+
+    /// PBES2 with HMAC SHA-512 and `A256KW` wrapping (Optional)
+    #[serde(rename = "PBES2-HS512+A256KW")]
+    Pbes2Hs512A256Kw,
+}
+
+impl fmt::Display for KeyManagement {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.serialize(f)
+    }
+}
+
+/// Algorithms used for content encryption, as defined in [RFC7518] section 5.1.
+///
+/// [RFC7518]: https://www.rfc-editor.org/rfc/rfc7518
+#[non_exhaustive]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ContentEncryption {
+    /// AES-128-CBC and HMAC SHA-256 authenticated encryption (Required)
+    #[serde(rename = "A128CBC-HS256")]
+    A128CbcHs256,
+
+    /// AES-192-CBC and HMAC SHA-384 authenticated encryption (Optional)
+    #[serde(rename = "A192CBC-HS384")]
+    A192CbcHs384,
+
+    /// AES-256-CBC and HMAC SHA-512 authenticated encryption (Required)
+    #[serde(rename = "A256CBC-HS512")]
+    A256CbcHs512,
+
+    /// AES GCM using 128-bit key (Recommended)
+    #[serde(rename = "A128GCM")]
+    A128Gcm,
+
+    /// AES GCM using 192-bit key (Optional)
+    #[serde(rename = "A192GCM")]
+    A192Gcm,
+
+    /// AES GCM using 256-bit key (Recommended)
+    #[serde(rename = "A256GCM")]
+    A256Gcm,
+}
+
+impl fmt::Display for ContentEncryption {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.serialize(f)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     extern crate std;
@@ -133,5 +271,66 @@ mod tests {
             serde_json::from_str::<Vec<Signing>>(&ser).expect("deserialization failed"),
             input
         );
+    }
+
+    /// The table of https://datatracker.ietf.org/doc/html/rfc7518#section-4.1
+    #[test]
+    fn key_management() {
+        use KeyManagement::*;
+
+        for (name, alg) in [
+            ("RSA1_5", Rsa1_5),
+            ("RSA-OAEP", RsaOaep),
+            ("RSA-OAEP-256", RsaOaep256),
+            ("A128KW", A128Kw),
+            ("A192KW", A192Kw),
+            ("A256KW", A256Kw),
+            ("dir", Dir),
+            ("ECDH-ES", EcdhEs),
+            ("ECDH-ES+A128KW", EcdhEsA128Kw),
+            ("ECDH-ES+A192KW", EcdhEsA192Kw),
+            ("ECDH-ES+A256KW", EcdhEsA256Kw),
+            ("A128GCMKW", A128GcmKw),
+            ("A192GCMKW", A192GcmKw),
+            ("A256GCMKW", A256GcmKw),
+            ("PBES2-HS256+A128KW", Pbes2Hs256A128Kw),
+            ("PBES2-HS384+A192KW", Pbes2Hs384A192Kw),
+            ("PBES2-HS512+A256KW", Pbes2Hs512A256Kw),
+        ] {
+            let json = std::format!("\"{name}\"");
+            assert_eq!(
+                serde_json::to_string(&alg).expect("serialization failed"),
+                json
+            );
+            assert_eq!(
+                serde_json::from_str::<Algorithm>(&json).expect("deserialization failed"),
+                alg.into()
+            );
+        }
+    }
+
+    /// The table of https://datatracker.ietf.org/doc/html/rfc7518#section-5.1
+    #[test]
+    fn content_encryption() {
+        use ContentEncryption::*;
+
+        for (name, alg) in [
+            ("A128CBC-HS256", A128CbcHs256),
+            ("A192CBC-HS384", A192CbcHs384),
+            ("A256CBC-HS512", A256CbcHs512),
+            ("A128GCM", A128Gcm),
+            ("A192GCM", A192Gcm),
+            ("A256GCM", A256Gcm),
+        ] {
+            let json = std::format!("\"{name}\"");
+            assert_eq!(
+                serde_json::to_string(&alg).expect("serialization failed"),
+                json
+            );
+            assert_eq!(
+                serde_json::from_str::<Algorithm>(&json).expect("deserialization failed"),
+                alg.into()
+            );
+        }
     }
 }

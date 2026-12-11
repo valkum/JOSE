@@ -4,7 +4,13 @@
 use core::ops::Deref;
 
 use alloc::{boxed::Box, vec::Vec};
-use jose_jwa::{Algorithm, Algorithm::Signing, Signing::*};
+use jose_jwa::{
+    Algorithm,
+    Algorithm::{ContentEncryption, KeyManagement, Signing},
+    ContentEncryption::*,
+    KeyManagement::*,
+    Signing::*,
+};
 
 use crate::{Ec, EcCurves, Jwk, Key, Oct, Okp, OkpCurves, Rsa};
 
@@ -72,6 +78,20 @@ impl KeyInfo for [u8] {
             (Signing(Hs256), 16..) => true,
             (Signing(Hs384), 24..) => true,
             (Signing(Hs512), 32..) => true,
+            (KeyManagement(A128Kw | A128GcmKw), 16) => true,
+            (KeyManagement(A192Kw | A192GcmKw), 24) => true,
+            (KeyManagement(A256Kw | A256GcmKw), 32) => true,
+            // The key is the content encryption key, so its size must be the
+            // key size of a content encryption algorithm.
+            (KeyManagement(Dir), 16 | 24 | 32 | 48 | 64) => true,
+            // The key is a password.
+            (KeyManagement(Pbes2Hs256A128Kw | Pbes2Hs384A192Kw | Pbes2Hs512A256Kw), 1..) => true,
+            (ContentEncryption(A128Gcm), 16) => true,
+            (ContentEncryption(A192Gcm), 24) => true,
+            (ContentEncryption(A256Gcm), 32) => true,
+            (ContentEncryption(A128CbcHs256), 32) => true,
+            (ContentEncryption(A192CbcHs384), 48) => true,
+            (ContentEncryption(A256CbcHs512), 64) => true,
             _ => false,
         }
     }
@@ -83,7 +103,27 @@ impl KeyInfo for Jwk {
     }
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
-        self.key.is_supported(algo) && algo == self.prm.alg.as_ref().unwrap_or(algo)
+        self.key.is_supported(algo)
+            && self
+                .prm
+                .alg
+                .as_ref()
+                .is_none_or(|alg| alg_matches(alg, algo))
+    }
+}
+
+/// Returns true if a key with the `alg` parameter `alg` can be used with `algo`.
+///
+/// The key itself must also support `algo`. That check selects the curve or the
+/// key size, so this function only compares the algorithm identifiers.
+fn alg_matches(alg: &Algorithm, algo: &Algorithm) -> bool {
+    match (alg, algo) {
+        // With `dir`, the key is the content encryption key. RFC 7520 Section 5.6
+        // gives the content encryption algorithm as the `alg` of such a key.
+        (ContentEncryption(_), KeyManagement(Dir)) | (KeyManagement(Dir), ContentEncryption(_)) => {
+            true
+        }
+        _ => alg == algo,
     }
 }
 
@@ -124,6 +164,11 @@ impl KeyInfo for Ec {
             (EcCurves::P256K, Signing(Es256K)) => true,
             (EcCurves::P384, Signing(Es384)) => true,
             (EcCurves::P521, Signing(Es512)) => true,
+            // RFC 8812 Section 3.1 does not define ECDH-ES for secp256k1.
+            (
+                EcCurves::P256 | EcCurves::P384 | EcCurves::P521,
+                KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw),
+            ) => true,
             _ => false,
         }
     }
@@ -134,14 +179,8 @@ impl KeyInfo for Oct {
         self.k.len()
     }
 
-    #[allow(clippy::match_like_matches_macro)]
     fn is_supported(&self, algo: &Algorithm) -> bool {
-        match (algo, self.strength()) {
-            (Signing(Hs256), 16..) => true,
-            (Signing(Hs384), 24..) => true,
-            (Signing(Hs512), 32..) => true,
-            _ => false,
-        }
+        self.k.is_supported(algo)
     }
 }
 
@@ -156,7 +195,13 @@ impl KeyInfo for Okp {
     }
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
-        matches!(algo, Signing(EdDsa))
+        match algo {
+            Signing(EdDsa) => true,
+            KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw) => {
+                matches!(self.crv, OkpCurves::X25519 | OkpCurves::X448)
+            }
+            _ => false,
+        }
     }
 }
 
@@ -174,6 +219,7 @@ impl KeyInfo for Rsa {
             (Signing(Ps256), 16..) => true,
             (Signing(Ps384), 24..) => true,
             (Signing(Ps512), 32..) => true,
+            (KeyManagement(Rsa1_5 | RsaOaep | RsaOaep256), 16..) => true,
             _ => false,
         }
     }

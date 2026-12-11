@@ -6,7 +6,12 @@
 use p521::elliptic_curve::sec1::{FromSec1Point, ToSec1Point};
 use p521::{FieldBytes, PublicKey, Sec1Point, SecretKey};
 
-use jose_jwa::{Algorithm, Algorithm::Signing, Signing::*};
+use jose_jwa::{
+    Algorithm,
+    Algorithm::{KeyManagement, Signing},
+    KeyManagement::*,
+    Signing::*,
+};
 
 use super::Error;
 use super::KeyInfo;
@@ -23,7 +28,10 @@ impl KeyInfo for PublicKey {
     }
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
-        matches!(algo, Signing(Es512))
+        matches!(
+            algo,
+            Signing(Es512) | KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw)
+        )
     }
 }
 
@@ -33,7 +41,10 @@ impl KeyInfo for SecretKey {
     }
 
     fn is_supported(&self, algo: &Algorithm) -> bool {
-        matches!(algo, Signing(Es512))
+        matches!(
+            algo,
+            Signing(Es512) | KeyManagement(EcdhEs | EcdhEsA128Kw | EcdhEsA192Kw | EcdhEsA256Kw)
+        )
     }
 }
 

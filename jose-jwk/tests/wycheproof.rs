@@ -221,7 +221,6 @@ fn jws_alg_supported(tc_id: u64) -> bool {
 /// tcId 6, 25 and 26: the `alg` of the key is `RSA1_5`, `A256GCM` or `A256KW`,
 /// but the JWS has a signature algorithm.
 #[test]
-#[ignore = "jose-jwa has no key management or content encryption algorithms"]
 fn json_web_key_encryption_key() {
     for tc_id in [6, 25, 26] {
         assert!(!jws_alg_supported(tc_id), "tcId {tc_id}");
