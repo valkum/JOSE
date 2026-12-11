@@ -208,7 +208,9 @@ impl KeyInfo for Okp {
 
 impl KeyInfo for Rsa {
     fn strength(&self) -> usize {
-        self.n.len() / 16
+        // Leading zero bytes do not make the modulus stronger.
+        let zeros = self.n.iter().take_while(|b| **b == 0).count();
+        (self.n.len() - zeros) / 16
     }
 
     #[allow(clippy::match_like_matches_macro)]

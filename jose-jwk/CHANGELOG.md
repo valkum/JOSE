@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `y`
 - `KeyInfo::is_supported` rejects an HMAC key that is shorter than the hash
   output
+- `KeyInfo::strength` ignores the leading zero bytes of an RSA modulus, so
+  `KeyInfo::is_supported` rejects a short modulus with leading zeros
 
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 [Project Wycheproof]: https://github.com/C2SP/wycheproof
