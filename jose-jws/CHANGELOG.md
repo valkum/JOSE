@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump MSRV to 1.87 ([#98])
 - Bump `rand_core` to v0.10 ([#98])
 
+### Fixed
+- `General` and `Flattened` omit an absent `payload`, `protected` or `header`
+  member instead of writing `null`
+
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 [Project Wycheproof]: https://github.com/C2SP/wycheproof
 

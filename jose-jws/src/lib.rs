@@ -79,6 +79,7 @@ impl From<Flattened> for Jws {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct General {
     /// The payload of the signature.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
     pub payload: Option<Bytes>,
 
     /// The signatures over the payload.
@@ -110,6 +111,7 @@ impl From<Flattened> for General {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Flattened {
     /// The payload of the signature.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
     pub payload: Option<Bytes>,
 
     /// The signature over the payload.
@@ -121,9 +123,11 @@ pub struct Flattened {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Signature {
     /// The JWS Unprotected Header
+    #[serde(skip_serializing_if = "Option::is_none", default)]
     pub header: Option<Unprotected>,
 
     /// The JWS Protected Header
+    #[serde(skip_serializing_if = "Option::is_none", default)]
     pub protected: Option<Json<Protected>>,
 
     /// The Signature Bytes
