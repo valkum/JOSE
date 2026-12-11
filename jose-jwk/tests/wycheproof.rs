@@ -229,7 +229,6 @@ fn json_web_key_encryption_key() {
 
 /// tcId 10 to 12: the MAC key is one byte shorter than the hash output.
 #[test]
-#[ignore = "KeyInfo::is_supported accepts a MAC key that is shorter than the hash output"]
 fn json_web_key_mac_key_too_short() {
     for tc_id in 10..=12 {
         assert!(!jws_alg_supported(tc_id), "tcId {tc_id}");

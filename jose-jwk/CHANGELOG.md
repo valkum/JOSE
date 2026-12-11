@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security hardening
 - The conversion to an EC `SecretKey` rejects a `d` that does not match `x` and
   `y`
+- `KeyInfo::is_supported` rejects an HMAC key that is shorter than the hash
+  output
 
 [#98]: https://github.com/RustCrypto/JOSE/pull/98
 [Project Wycheproof]: https://github.com/C2SP/wycheproof

@@ -75,9 +75,10 @@ impl KeyInfo for [u8] {
     #[allow(clippy::match_like_matches_macro)]
     fn is_supported(&self, algo: &Algorithm) -> bool {
         match (algo, self.strength()) {
-            (Signing(Hs256), 16..) => true,
-            (Signing(Hs384), 24..) => true,
-            (Signing(Hs512), 32..) => true,
+            // RFC 7518 Section 3.2: the key is not shorter than the hash output.
+            (Signing(Hs256), 32..) => true,
+            (Signing(Hs384), 48..) => true,
+            (Signing(Hs512), 64..) => true,
             (KeyManagement(A128Kw | A128GcmKw), 16) => true,
             (KeyManagement(A192Kw | A192GcmKw), 24) => true,
             (KeyManagement(A256Kw | A256GcmKw), 32) => true,
