@@ -294,7 +294,6 @@ fn json_web_key_invalid_point_public() {
 /// tcId 22: the private key has a valid `d`, but `y` is modified.
 #[cfg(feature = "p256")]
 #[test]
-#[ignore = "SecretKey::try_from(&Ec) does not check that x and y match d"]
 fn json_web_key_invalid_point_private() {
     let group = jwk_test_group(22);
     let private = ec_jwk(&first_key(&group, "private")).to_ec().unwrap();

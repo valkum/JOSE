@@ -130,7 +130,14 @@ impl TryFrom<&Ec> for SecretKey {
                 return Err(Error::Invalid);
             }
 
-            return Self::from_slice(d).map_err(|_| Error::Invalid);
+            let sk = Self::from_slice(d).map_err(|_| Error::Invalid)?;
+
+            // The public key in `x` and `y` must be the public key of `d`.
+            if PublicKey::try_from(value)? != sk.public_key() {
+                return Err(Error::Invalid);
+            }
+
+            return Ok(sk);
         }
 
         Err(Error::NotPrivate)
