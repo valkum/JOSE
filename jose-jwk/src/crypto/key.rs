@@ -193,7 +193,7 @@ impl TryFrom<&crate::Rsa> for Key {
     }
 }
 
-#[cfg(any(feature = "p256", feature = "p384", feature = "p521"))]
+#[cfg(any(feature = "p256", feature = "p384", feature = "p521", feature = "k256"))]
 impl TryFrom<&crate::Ec> for Key {
     type Error = super::Error;
 
@@ -208,6 +208,11 @@ impl TryFrom<&crate::Ec> for Key {
             #[cfg(feature = "p521")]
             crate::EcCurves::P521 => Ok(Self::P521(value.try_into()?)),
 
+            #[cfg(feature = "k256")]
+            crate::EcCurves::P256K => Ok(Self::P256K(value.try_into()?)),
+
+            // Unreachable when all curve features are enabled.
+            #[allow(unreachable_patterns)]
             _ => Err(super::Error::Unsupported),
         }
     }
@@ -223,7 +228,7 @@ impl TryFrom<&crate::Key> for Key {
             #[cfg(feature = "rsa")]
             crate::Key::Rsa(rsa) => rsa.try_into(),
 
-            #[cfg(any(feature = "p256", feature = "p384", feature = "p521"))]
+            #[cfg(any(feature = "p256", feature = "p384", feature = "p521", feature = "k256"))]
             crate::Key::Ec(ec) => ec.try_into(),
 
             _ => Err(super::Error::Unsupported),

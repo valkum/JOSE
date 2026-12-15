@@ -123,6 +123,11 @@ macro_rules! ecdh_webcrypto_test {
                             let derived = Ec::from(sk.public_key());
                             assert_eq!(derived.x, private.x, "{ctx}");
                             assert_eq!(derived.y, private.y, "{ctx}");
+
+                            // `crypto::Key` selects the key type from `crv`.
+                            let key = jose_jwk::crypto::Key::try_from(&public).expect(&ctx);
+                            assert_eq!(Key::from(&key), Key::Ec(public), "{ctx}");
+                            jose_jwk::crypto::Key::try_from(&private).expect(&ctx);
                         }
                         "invalid" => {
                             // An invalid case has an invalid public key. If its
